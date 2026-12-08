@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evidence Vault: 12 prompts to check any AI answer</title>
+<meta name="description" content="12 copy-paste prompts to check any AI answer: sources, figures, weak evidence, caveats. English and Arabic.">
+<style>
+:root{--bg:#081229;--card:#0d1a3a;--line:#223564;--tx:#eef3ff;--dim:#8da0c8;--org:#f5a632;--blue:#4f9bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:8px 0}
+.sub{color:#78a6f5;font-weight:600;margin:0 0 18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.lang button,.cta{border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.lang button.on{background:var(--blue);border-color:var(--blue);color:#06122b}
+.cta{background:var(--org);border-color:var(--org);color:#14203a;text-decoration:none;display:inline-block}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--dim);margin-bottom:26px}
+h2{font:700 20px ui-monospace,Consolas,monospace;margin:34px 0 4px}
+.tag{color:var(--dim);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.head b{font-size:17px}
+.web{font-size:12px;border:1px solid var(--org);color:var(--org);border-radius:999px;padding:2px 10px;margin-inline-start:8px;white-space:nowrap}
+.copy{border:1px solid var(--blue);background:transparent;color:var(--blue);border-radius:10px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.copy.done{background:var(--blue);color:#06122b}
+pre{white-space:pre-wrap;word-break:break-word;background:#060e22;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 0;font:14px/1.6 ui-monospace,Consolas,monospace;direction:auto;text-align:start}
+footer{margin-top:34px;text-align:center;color:var(--dim)}
+footer .cta{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t"></h1>
+<p class="sub" id="s"></p>
+<div class="bar">
+  <div class="lang"><button data-l="en" class="on">English</button> <button data-l="ar">العربية</button></div>
+  <a class="cta" id="top" href="#">&nbsp;</a>
+</div>
+<div class="note" id="n"></div>
+<div id="list"></div>
+<footer>
+  <p id="f"></p>
+  <a class="cta" id="bot" href="#">&nbsp;</a>
+  <p>Mido Deep Search</p>
+</footer>
+</main>
+<script>
+// Replace with your landing page URL (the free search link)
+var TRY_URL = "https://midoaistore.github.io/mido-landing/";
+
+var UI = {
+ en:{t:"The Evidence Vault",s:"12 copy-paste prompts to check any AI answer",
+  n:"Paste your AI answer and its sources where the prompt says so. Works with any AI. Prompts marked “needs web” only work properly with an AI that can open links; otherwise they should say “Can’t verify”.",
+  web:"needs web",copy:"Copy",done:"Copied",cta:"Run the check in Mido: first search free",
+  f:"Or run the whole check in one go. First search free, no signup. Don’t trust the polish. Trust the evidence."},
+ ar:{t:"خزنة الأدلة",s:"12 برومبت جاهز للنسخ لفحص أي إجابة من الذكاء الاصطناعي",
+  n:"الصق إجابة الـ AI ومصادرها في المكان المحدد داخل البرومبت. يشتغل مع أي AI. البرومبتات اللي عليها “يحتاج ويب” مش هتشتغل صح إلا مع AI يقدر يفتح الروابط، وإلا المفروض يرد “لا أستطيع التحقق”.",
+  web:"يحتاج ويب",copy:"نسخ",done:"تم النسخ",cta:"شغّل الفحص في Mido: أول بحث مجاني",
+  f:"أو شغّل الفحص كله مرة واحدة. أول بحث مجاني من غير تسجيل. ما تثقش في الشكل. ثق في الدليل."}
+};
+var G = [
+ {n:"sources/",en:"does it exist, does it say that",ar:"المصدر موجود ولا لأ؟"},
+ {n:"evidence/",en:"how strong is the proof",ar:"الدليل قوي قد إيه؟"},
+ {n:"caveats/",en:"what the answer left out",ar:"إيه اللي الإجابة نسيته"},
+ {n:"decisions/",en:"what to do next",ar:"نعمل إيه بعد كده"}
+];
+var P = [
+{g:0,k:1,w:1,en:{t:"Check that the source exists",p:`Below is an AI answer and the sources it cites. For each source, check: (a) does it exist and can you open it? (b) does it actually say what the answer claims? Never assume a source exists because it sounds plausible. If you can't open it, write "Can't check".
+Output a table: # | Source | Exists | Supports the claim (Yes / Partly / No / Can't check) | Note.
+
+ANSWER: [paste]
+SOURCES: [paste links or titles]`},ar:{t:"التأكد إن المصدر موجود",p:`فيما يلي إجابة من الذكاء الاصطناعي والمصادر التي استشهدت بها. افحص كل مصدر: (أ) هل هو موجود ويمكن فتحه؟ (ب) هل يقول فعلًا ما تدّعيه الإجابة؟ لا تفترض أن المصدر موجود لمجرد أنه يبدو منطقيًا. إذا لم تستطع فتحه اكتب "لا أستطيع التحقق".
+الناتج جدول: # | المصدر | موجود؟ | يدعم الادعاء؟ (نعم / جزئيًا / لا / لا أستطيع التحقق) | ملاحظة.
+
+الإجابة: [الصق هنا]
+المصادر: [الصق الروابط أو العناوين]`}},
+{g:0,k:2,en:{t:"Match figures to sources",p:`List every number, date, percentage and quote in the answer below. For each one, say which cited source supports it and mark: Matched / Not found in the source / Conflicts with the source. Quote the supporting line in a few words. Don't invent anything. If you can't verify, write "Can't verify".
+
+ANSWER: [paste]
+SOURCES: [paste]`},ar:{t:"مطابقة الأرقام بالمصادر",p:`استخرج كل رقم وتاريخ ونسبة مئوية واقتباس من الإجابة التالية. لكل واحد، حدّد المصدر الذي يدعمه وصنّفه: مطابق / غير موجود في المصدر / يتعارض مع المصدر. اذكر الجملة الداعمة بكلمات قليلة. لا تخترع شيئًا. إذا لم تستطع التحقق اكتب "لا أستطيع التحقق".
+
+الإجابة: [الصق هنا]
+المصادر: [الصق هنا]`}},
+{g:0,k:8,w:1,en:{t:"Primary or secondary source?",p:`Classify each source below: primary data or official document / peer-reviewed study / news report / blog or opinion / vendor or marketing / unknown. Note who benefits from the claim. If a source only repeats another one, try to find the original and say so. If you can't find it, write "Can't verify".
+
+SOURCES: [paste links or titles]`},ar:{t:"مصدر أصلي ولا ثانوي؟",p:`صنّف كل مصدر مذكور أدناه: بيانات أولية أو وثيقة رسمية / دراسة محكّمة / خبر صحفي / مدونة أو رأي / مصدر تجاري أو تسويقي / غير معروف. اذكر من المستفيد من الادعاء. وإذا كان المصدر يكرر مصدرًا آخر فحاول إيجاد الأصل وقل ذلك، وإن لم تجده اكتب "لا أستطيع التحقق".
+
+المصادر: [الصق الروابط أو العناوين]`}},
+{g:1,k:3,en:{t:"Flag weak evidence",p:`Go through each claim in the answer below and label the evidence: Strong (primary data or multiple independent sources), Moderate, Weak (one source, indirect, or self-reported), or Unsupported. Give one line of reasoning per claim. Don't make up evidence. End with the 3 claims I should check first.
+
+ANSWER: [paste]`},ar:{t:"كشف الأدلة الضعيفة",p:`راجع كل ادعاء في الإجابة التالية وصنّف قوة دليله: قوي (بيانات أولية أو عدة مصادر مستقلة)، متوسط، ضعيف (مصدر واحد أو غير مباشر أو تقارير ذاتية)، أو بلا دعم. اكتب سطرًا واحدًا لتبرير كل تصنيف. لا تختلق أدلة. في النهاية اذكر أول 3 ادعاءات يجب أن أتحقق منها.
+
+الإجابة: [الصق هنا]`}},
+{g:1,k:7,en:{t:"Separate facts from opinions",p:`Split the answer below into four lists: verifiable facts, interpretations, opinions or predictions, and promotional language. Mark which facts are checkable and where I'd check them. Don't rewrite the answer or add claims.
+
+ANSWER: [paste]`},ar:{t:"الحقائق مقابل الآراء",p:`قسّم الإجابة التالية إلى أربع قوائم: حقائق يمكن التحقق منها، تفسيرات، آراء أو توقعات، ولغة ترويجية. وضّح أي الحقائق قابلة للفحص وأين أفحصها. لا تعد كتابة الإجابة ولا تضف ادعاءات.
+
+الإجابة: [الصق هنا]`}},
+{g:1,k:9,w:1,en:{t:"Look for conflicting evidence",p:`For the 3 most important claims in the answer below, look for evidence that contradicts or limits them. List the opposing findings with where they come from. If you find nothing credible, say "No conflicting evidence found". Don't invent counterarguments.
+
+ANSWER: [paste]`},ar:{t:"الأدلة المتعارضة",p:`بالنسبة لأهم 3 ادعاءات في الإجابة التالية، ابحث عن أدلة تناقضها أو تحدّ منها. اذكر النتائج المعارضة ومصدرها. وإن لم تجد شيئًا موثوقًا فاكتب "لم أجد أدلة متعارضة". لا تختلق حججًا مضادة.
+
+الإجابة: [الصق هنا]`}},
+{g:2,k:4,en:{t:"Find the missing caveats",p:`What caveats should this answer have mentioned but didn't? Check for: small or biased samples, old data, limited geography, conflicts of interest, correlation presented as causation, and claims stated more strongly than the evidence allows. List each missing caveat and the claim it affects. If the answer is already well hedged, say so.
+
+ANSWER: [paste]`},ar:{t:"التحفظات الناقصة",p:`ما التحفظات التي كان ينبغي أن تذكرها هذه الإجابة ولم تذكرها؟ افحص: العينات الصغيرة أو المتحيزة، البيانات القديمة، النطاق الجغرافي المحدود، تضارب المصالح، الخلط بين الارتباط والسببية، والادعاءات الأقوى مما تسمح به الأدلة. اذكر كل تحفظ ناقص والادعاء الذي يؤثر عليه. وإذا كانت الإجابة محترزة بما يكفي فقل ذلك.
+
+الإجابة: [الصق هنا]`}},
+{g:2,k:10,w:1,en:{t:"Is it outdated?",p:`For each time-sensitive claim in the answer (prices, versions, laws, people in roles, statistics, rankings), state the date of the information, whether it may have changed, and what I should re-check. If a claim has no date, flag it. Use current sources if you can; otherwise say what you can't confirm.
+
+ANSWER: [paste]`},ar:{t:"هل المعلومة لسه صح؟",p:`لكل ادعاء حساس للوقت في الإجابة (الأسعار، الإصدارات، القوانين، من يشغل منصبًا، الإحصاءات، التصنيفات)، اذكر تاريخ المعلومة، وهل قد تكون تغيّرت، وما الذي يجب أن أعيد فحصه. إذا لم يكن للادعاء تاريخ فنبّه إلى ذلك. استخدم مصادر حديثة إن أمكن، وإلا فاذكر ما لا تستطيع تأكيده.
+
+الإجابة: [الصق هنا]`}},
+{g:2,k:11,en:{t:"Add confidence labels",p:`Rewrite the answer below, adding [High], [Medium] or [Low] confidence after each claim, with a one-line reason. Don't change the meaning or add new claims. If a claim has no support in the text, mark it [Low: unsupported].
+
+ANSWER: [paste]`},ar:{t:"تسميات الثقة",p:`أعد كتابة الإجابة التالية مع إضافة [عالية] أو [متوسطة] أو [منخفضة] بعد كل ادعاء، مع سبب في سطر واحد. لا تغيّر المعنى ولا تضف ادعاءات جديدة. إذا لم يكن للادعاء دعم في النص فضع [منخفضة: بلا دعم].
+
+الإجابة: [الصق هنا]`}},
+{g:3,k:5,en:{t:"Compare two answers",p:`Compare Answer A and Answer B to the same question. Don't judge which sounds better. Judge which is better supported by evidence: traceable sources, matched figures, honest caveats. List claims that appear in only one answer, then give a verdict and the main reason in 3 sentences.
+
+QUESTION: [paste]
+ANSWER A: [paste]
+ANSWER B: [paste]`},ar:{t:"مقارنة إجابتين",p:`قارن بين الإجابة (أ) والإجابة (ب) عن السؤال نفسه. لا تحكم أيهما تبدو أفضل، بل أيهما أفضل دعمًا بالأدلة: مصادر يمكن تتبعها، أرقام مطابقة، وتحفظات صادقة. اذكر الادعاءات الموجودة في إجابة واحدة فقط، ثم أعطِ حكمك وسببه الرئيسي في 3 جمل.
+
+السؤال: [الصق هنا]
+الإجابة (أ): [الصق هنا]
+الإجابة (ب): [الصق هنا]`}},
+{g:3,k:6,en:{t:"Turn a report into 5 follow-up questions",p:`Based on the report below, write 5 follow-up questions I should ask next, ordered by how much each answer could change the conclusion or reduce uncertainty. For each, add one line on why it matters. Focus on gaps and weak spots, not on repeating what's already covered.
+
+REPORT: [paste]`},ar:{t:"5 أسئلة تسألها بعد كده",p:`بناءً على التقرير التالي، اكتب 5 أسئلة متابعة يجب أن أطرحها بعد ذلك، مرتبة حسب مدى قدرة إجابتها على تغيير الاستنتاج أو تقليل عدم اليقين. أضف سطرًا واحدًا لكل سؤال يشرح أهميته. ركّز على الثغرات ونقاط الضعف، لا على تكرار ما غُطّي.
+
+التقرير: [الصق هنا]`}},
+{g:3,k:12,en:{t:"What would change the conclusion?",p:`Identify the 3 key assumptions this conclusion depends on. For each, say what evidence would prove it wrong and how I could test it quickly. Then give the single most likely way this conclusion is wrong. Be specific, not generic.
+
+CONCLUSION: [paste]`},ar:{t:"إيه اللي يغيّر الاستنتاج؟",p:`حدّد الافتراضات الثلاثة الأساسية التي يعتمد عليها هذا الاستنتاج. لكل افتراض، اذكر ما الدليل الذي سيثبت خطأه وكيف يمكنني اختباره بسرعة. ثم اذكر أرجح طريقة واحدة يكون بها هذا الاستنتاج خاطئًا. كن محددًا لا عامًا.
+
+الاستنتاج: [الصق هنا]`}}
+];
+P.forEach(function(x,i){ if(x.k===1&&0){} });
+// number prompts 1..12 by their k, keep display order by k within each folder
+var lang = "en";
+function $(id){return document.getElementById(id)}
+function esc(s){return s.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function render(){
+  var u = UI[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+  $("t").textContent = u.t; $("s").textContent = u.s; $("n").textContent = u.n; $("f").textContent = u.f;
+  $("top").textContent = u.cta; $("bot").textContent = u.cta;
+  $("top").href = TRY_URL; $("bot").href = TRY_URL;
+  document.title = u.t + " | Mido Deep Search";
+  var h = "";
+  G.forEach(function(g,gi){
+    h += "<h2 dir=\"ltr\">"+g.n+"</h2><p class=\"tag\">"+g[lang]+"</p>";
+    P.forEach(function(x,i){
+      if(x.g!==gi) return;
+      var c = x[lang];
+      h += "<div class=\"card\"><div class=\"head\"><div><b>"+x.k+". "+esc(c.t)+"</b>"+(x.w?"<span class=\"web\">"+u.web+"</span>":"")+"</div>"
+        + "<button class=\"copy\" data-i=\""+i+"\">"+u.copy+"</button></div><pre>"+esc(c.p)+"</pre></div>";
+    });
+  });
+  $("list").innerHTML = h;
+  document.querySelectorAll(".lang button").forEach(function(b){ b.classList.toggle("on", b.dataset.l===lang); });
+}
+function copyText(t, btn){
+  var ok = function(){ btn.textContent = UI[lang].done; btn.classList.add("done");
+    setTimeout(function(){ btn.textContent = UI[lang].copy; btn.classList.remove("done"); }, 1500); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(ok, function(){ fallback(t, ok); }); }
+  else fallback(t, ok);
+}
+function fallback(t, ok){
+  var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0";
+  document.body.appendChild(a); a.select();
+  try{ document.execCommand("copy"); ok(); }catch(e){}
+  document.body.removeChild(a);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.l){ lang = b.dataset.l; render(); }
+  else if(b.dataset.i){ copyText(P[+b.dataset.i][lang].p, b); }
+});
+if((navigator.language||"").toLowerCase().indexOf("ar")===0) lang = "ar";
+render();
+</script>
+</body>
+</html>
