@@ -513,6 +513,74 @@ footer a:hover{color:var(--accent);text-decoration:underline}
 <div class="toast" id="toast"></div> 
   
 <script src="mido-frontend-expanded-v3.js"></script>
+<script>
+/* ==== الملاحظتان فقط: (1) Asimov Laws (2) Privacy Policy ==== */
+(function () {
+  function applyFixes() {
+    /* (1) Privacy Policy + Refund Policy — يمنع الصندوق الفاضي */
+    window.openPolicy = function (evt, type) {
+      if (evt) evt.preventDefault();
+      var modal = document.getElementById('policyModal');
+      var title = document.getElementById('policyTitle');
+      var content = document.getElementById('policyContent');
+      if (!modal || !title || !content) return;
+
+      var policies = {
+        privacy:
+          '<p><strong>آخر تحديث:</strong> 2026</p>' +
+          '<p>نستخدم Cloudflare Workers لتشغيل خدمة البحث.</p>' +
+          '<p><strong>ما لا نخزنه:</strong> لا نخزن نصوص أسئلتك ولا نتائج البحث. نص السؤال يُرسل إلى Tavily و Groq لمعالجته فقط، ثم لا يُحتفظ به في أي مكان.</p>' +
+          '<p><strong>ما يُخزَّن:</strong> عدّادات مجهولة (مُهشّرة SHA-256) لعدد الزيارات والبحث اليومي، وعلامة تجربة مجانية مرتبطة بـ hash معرف الزائر، وكاش التحقق من ترخيص Gumroad لمدة 24 ساعة.</p>' +
+          '<p><strong>الأطراف الثالثة:</strong> Tavily (بحث)، Groq (توليد النص)، Gumroad (الدفع). راجع سياساتهم الخاصة.</p>' +
+          '<p><strong>لا نبيع بيانات لأي طرف ثالث.</strong></p>',
+        refund:
+          '<p>الشراء لمرة واحدة عبر Gumroad. راجع سياسة الاسترداد الخاصة بـ Gumroad على صفحة المنتج.</p>' +
+          '<p>لأي استفسار تواصل عبر بريد الدعم.</p>'
+      };
+
+      title.textContent = (type === 'privacy')
+        ? 'سياسة الخصوصية / Privacy Policy'
+        : 'سياسة الاسترداد / Refund Policy';
+      content.innerHTML = policies[type] || '<p>غير متوفر.</p>';
+      modal.classList.add('open');
+    };
+
+    /* (2) Asimov Safety Laws — يملأ الـ placeholder فقط إذا كان فارغًا/نصًا افتراضيًا */
+    var lawsList = document.getElementById('lawsList');
+    if (lawsList && (!lawsList.children.length || /Short description/i.test(lawsList.textContent))) {
+      lawsList.innerHTML =
+        '<div class="xcard">' +
+          '<div class="top"><span class="num">LAW 1</span><span class="chev">▼</span></div>' +
+          '<h3>A robot may not injure a human being, or, through inaction, allow a human being to come to harm.</h3>' +
+          '<p class="short">لا يجوز للروبوت أن يؤذي إنسانًا، أو أن يسمح عن طريق التقاعس بأن يتعرض إنسان لأذى.</p>' +
+          '<div class="detail">القانون الأول من قوانين أسيموف الثلاثة: يمنع الروبوت من إيذاء البشر أو السماح بذلك عبر عدم التدخل.</div>' +
+        '</div>' +
+        '<div class="xcard">' +
+          '<div class="top"><span class="num">LAW 2</span><span class="chev">▼</span></div>' +
+          '<h3>A robot must obey the orders given it by human beings, except where such orders would conflict with the First Law.</h3>' +
+          '<p class="short">يجب على الروبوت أن يطيع الأوامر التي يتلقاها من البشر، إلا إذا تعارضت تلك الأوامر مع القانون الأول.</p>' +
+          '<div class="detail">القانون الثاني: الطاعة مشروطة بعدم التعارض مع القانون الأول.</div>' +
+        '</div>' +
+        '<div class="xcard">' +
+          '<div class="top"><span class="num">LAW 3</span><span class="chev">▼</span></div>' +
+          '<h3>A robot must protect its own existence as long as such protection does not conflict with the First or Second Law.</h3>' +
+          '<p class="short">يجب على الروبوت أن يحمي وجوده الذاتي، ما دامت هذه الحماية لا تتعارض مع القانون الأول أو الثاني.</p>' +
+          '<div class="detail">القانون الثالث: حماية الذات مشروطة بعدم التعارض مع القانونين الأول والثاني.</div>' +
+        '</div>';
+
+      lawsList.querySelectorAll('.xcard').forEach(function (c) {
+        c.addEventListener('click', function () { c.classList.toggle('open'); });
+      });
+    }
+  }
+
+  /* ينفّذ بعد mido-frontend-expanded-v3.js عشان التعريف الجديد يفوز */
+  if (document.readyState === 'complete') {
+    setTimeout(applyFixes, 400);
+  } else {
+    window.addEventListener('load', function () { setTimeout(applyFixes, 400); });
+  }
+})();
+</script>
 </body>
 </html>
-
